@@ -140,10 +140,9 @@ def build_confusion_chart(bundle: dict[str, Any]) -> go.Figure:
             z=confusion,
             x=["Predicted Safe", "Predicted Fraud"],
             y=["Actual Safe", "Actual Fraud"],
-            text=confusion,
-            texttemplate="%{text}",
             colorscale="Blues",
             showscale=False,
+            hovertemplate="x: %{x}<br>y: %{y}<br>count: %{z}<extra></extra>",
         )
     )
     figure.update_layout(
@@ -151,6 +150,24 @@ def build_confusion_chart(bundle: dict[str, Any]) -> go.Figure:
         title="Confusion Matrix on Held-Out Data",
         margin=dict(l=24, r=24, t=64, b=24),
     )
+    annotations = []
+    x_labels = ["Predicted Safe", "Predicted Fraud"]
+    y_labels = ["Actual Safe", "Actual Fraud"]
+    max_value = max(max(row) for row in confusion) if confusion else 0
+    for row_index, y_label in enumerate(y_labels):
+        for column_index, x_label in enumerate(x_labels):
+            value = confusion[row_index][column_index]
+            font_color = "white" if value >= max_value * 0.45 else "#0f172a"
+            annotations.append(
+                dict(
+                    x=x_label,
+                    y=y_label,
+                    text=str(value),
+                    showarrow=False,
+                    font=dict(color=font_color, size=16),
+                )
+            )
+    figure.update_layout(annotations=annotations)
     return figure
 
 
@@ -212,11 +229,9 @@ app.layout = html.Div(
         html.Div(
             className="hero",
             children=[
-                html.Div("Fraud Detection Dashboard", className="eyebrow"),
-                html.H1("Interactive Dash app for your project defense"),
-                html.P(
-                    "This demo packages the notebook dataset into a usable fraud scoring tool with single-transaction checks, batch CSV scoring, and cached training artifacts."
-                ),
+                html.Div("Dashboard", className="eyebrow"),
+                html.H1("Financial Fraud Detection"),
+                
             ],
         ),
         html.Div(
